@@ -31,6 +31,7 @@ int main(int argc, char* argv[]) {
     CHUNKHEADER header2;
     DWORD bytesRead;
 
+    HRESULT hr;
     LPDIRECTSOUND pDS;
     LPDIRECTSOUNDBUFFER pDSB;
     DSBUFFERDESC dsbd;
@@ -109,12 +110,14 @@ int main(int argc, char* argv[]) {
     fclose(fp);
 
     // 3. Init DirectSound
-    if (FAILED(DirectSoundCreate(NULL, &pDS, NULL))) {
-        printf("Error: Cannot initialize DirectSound.\n");
+    hr = DirectSoundCreate(NULL, &pDS, NULL);
+    if (FAILED(hr)) {
+        printf("Error: Cannot initialize DirectSound, error = 0x%08lX\n", hr);
         return 1;
     }
-    if (FAILED(IDirectSound_SetCooperativeLevel(pDS, GetDesktopWindow(), DSSCL_NORMAL))) {
-        printf("Error: SetCooperativeLevel failed.\n");
+    hr = IDirectSound_SetCooperativeLevel(pDS, GetForegroundWindow(), DSSCL_NORMAL);
+    if (FAILED(hr)) {
+        printf("Error: SetCooperativeLevel failed, error = 0x%08lX\n", hr);
         IDirectSound_Release(pDS);
         return 1;
     }
@@ -129,18 +132,21 @@ int main(int argc, char* argv[]) {
     wfx.cbSize          = 0;
     memset(&dsbd, 0, sizeof(DSBUFFERDESC));
     dsbd.dwSize         = sizeof(DSBUFFERDESC);
-    dsbd.dwFlags        = DSBCAPS_GLOBALFOCUS;
+    // DSBCAPS_GLOBALFOCUS doesn't seem to work under Windows NT 4.0
+    dsbd.dwFlags        = 0;
     dsbd.dwBufferBytes  = bytesRead;
     dsbd.lpwfxFormat    = &wfx;
-    if (FAILED(IDirectSound_CreateSoundBuffer(pDS, &dsbd, &pDSB, NULL))) {
-        printf("Error: CreateSoundBuffer failed.\n");
+    hr = IDirectSound_CreateSoundBuffer(pDS, &dsbd, &pDSB, NULL);
+    if (FAILED(hr)) {
+        printf("Error: CreateSoundBuffer failed, error = 0x%08lX\n", hr);
         IDirectSound_Release(pDS);
         return 1;
     }
 
     // 4. Write into DirectSoundBuffer
-    if (FAILED(IDirectSoundBuffer_Lock(pDSB, 0, bytesRead, &pBufferData1, &dwBufferLength1, &pBufferData2, &dwBufferLength2, 0))) {
-        printf("Error: Lock Sound Buffer failed.\n");
+    hr = IDirectSoundBuffer_Lock(pDSB, 0, bytesRead, &pBufferData1, &dwBufferLength1, &pBufferData2, &dwBufferLength2, 0);
+    if (FAILED(hr)) {
+        printf("Error: Lock Sound Buffer failed, error = 0x%08lX\n", hr);
         IDirectSoundBuffer_Release(pDSB);
         IDirectSound_Release(pDS);
         return 1;
@@ -153,8 +159,9 @@ int main(int argc, char* argv[]) {
 
     // 5. Play
     printf("Playing via DirectSound ...\n");
-    if (FAILED(IDirectSoundBuffer_Play(pDSB, 0, 0, 0))) {
-        printf("Error: Play failed.\n");
+    hr = IDirectSoundBuffer_Play(pDSB, 0, 0, 0);
+    if (FAILED(hr)) {
+        printf("Error: Play failed, error = 0x%08lX\n", hr);
     } else {
         IDirectSoundBuffer_GetStatus(pDSB, &dwStatus);
         IDirectSoundBuffer_GetCurrentPosition(pDSB, &dwPlay, &dwWrite);
