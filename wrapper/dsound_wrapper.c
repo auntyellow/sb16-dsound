@@ -86,7 +86,7 @@ static void LoadRealDSound()
 {
     char sysPath[MAX_PATH];
     if (g_hRealDSound) {
-        printf(("LoadRealDSound: ddraw.dll already loaded\n"));
+        printf(("LoadRealDSound: dsound.dll already loaded\n"));
         return;
     }
 
