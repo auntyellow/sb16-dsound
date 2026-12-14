@@ -552,7 +552,7 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
         osvi.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
         GetVersionEx(&osvi);
 #ifndef NDEBUG
-        if (osvi.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS) {
+        if (osvi.dwMajorVersion < 5) {
             g_fpDebug = fopen("dsound_wrapper.log", "wt");
             // enable g_fdDebug for hard lockup
             // g_fdDebug = _fileno(g_fpDebug);
